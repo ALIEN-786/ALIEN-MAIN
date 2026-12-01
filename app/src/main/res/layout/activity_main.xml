@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#060606"
+    android:orientation="vertical"
+    android:padding="22dp"
+    android:gravity="center_horizontal">
+
+    <ImageView
+        android:layout_width="120dp"
+        android:layout_height="120dp"
+        android:layout_marginTop="18dp"
+        android:src="@drawable/ic_alien"/>
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:text="ALIEN MODS"
+        android:textColor="#39FF14"
+        android:textSize="28sp"
+        android:letterSpacing="0.2"
+        android:typeface="monospace"
+        android:textStyle="bold"/>
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="FF MAX 2.133.1 • ROOT ONLY"
+        android:textColor="#666666"
+        android:textSize="11sp"
+        android:layout_marginBottom="26dp"/>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:background="@drawable/bg_card"
+        android:padding="16dp">
+
+        <TextView android:id="@+id/r1" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:text="○ Free Fire MAX"
+            android:textColor="#888888" android:textSize="14sp"
+            android:fontFamily="monospace" android:paddingBottom="10dp"/>
+
+        <TextView android:id="@+id/r2" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:text="○ Version"
+            android:textColor="#888888" android:textSize="14sp"
+            android:fontFamily="monospace" android:paddingBottom="10dp"/>
+
+        <TextView android:id="@+id/r3" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:text="○ Root access"
+            android:textColor="#888888" android:textSize="14sp"
+            android:fontFamily="monospace" android:paddingBottom="10dp"/>
+
+        <TextView android:id="@+id/r4" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:text="○ Overlay permission"
+            android:textColor="#888888" android:textSize="14sp"
+            android:fontFamily="monospace"/>
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/msg"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="14dp"
+        android:gravity="center"
+        android:textColor="#FF6666"
+        android:textSize="12sp"
+        android:fontFamily="monospace"/>
+
+    <Space android:layout_width="match_parent" android:layout_height="0dp"
+        android:layout_weight="1"/>
+
+    <Button
+        android:id="@+id/btnStart"
+        android:layout_width="match_parent"
+        android:layout_height="62dp"
+        android:background="@drawable/bg_btn_off"
+        android:text="START"
+        android:textColor="#555555"
+        android:textSize="19sp"
+        android:textStyle="bold"
+        android:letterSpacing="0.15"
+        android:enabled="false"/>
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:layout_marginBottom="8dp"
+        android:gravity="center"
+        android:text="start chaple panel float korbe + FF Max open hobe"
+        android:textColor="#444444"
+        android:textSize="10sp"/>
+</LinearLayout>
