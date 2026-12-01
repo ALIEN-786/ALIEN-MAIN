@@ -9,7 +9,7 @@ android {
         applicationId "com.alien.mods"
         minSdk 26
         targetSdk 34
-        versionCode 213310
+        versionCode 213311
         versionName "2.133.1-root"
         ndk { abiFilters 'arm64-v8a' }
         externalNativeBuild {
@@ -19,10 +19,7 @@ android {
 
     externalNativeBuild { cmake { path "src/main/cpp/CMakeLists.txt" } }
 
-    packaging {
-        jniLibs { useLegacyPackaging = true }
-        resources { excludes += ["**/libalienfind.so", "**/libaliend.so"] }
-    }
+    packaging { jniLibs { useLegacyPackaging = true } }
     buildTypes { release { minifyEnabled false } }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
@@ -31,7 +28,26 @@ android {
 }
 
 afterEvaluate {
-    tasks.matching { it.name.startsWith("merge") && it.name.contains("Assets") }.configureEach {
-        dependsOn tasks.matching { it.name.startsWith("externalNativeBuild") }
+    def ext = tasks.findByName("externalNativeBuildDebug")
+    if (ext != null) {
+        ["mergeDebugAssets", "mergeDebugJniLibFolders", "packageDebug"].each { n ->
+            def t = tasks.findByName(n)
+            if (t != null) t.dependsOn(ext)
+        }
     }
 }
+
+tasks.register("checkBins") {
+    doLast {
+        def dir = file("$buildDir/outputs/apk/debug")
+        def apk = dir.listFiles()?.find { it.name.endsWith(".apk") }
+        if (apk == null) throw new GradleException("no apk built")
+        def zf = new java.util.zip.ZipFile(apk)
+        boolean ok = zf.getEntry("assets/aliend") != null && zf.getEntry("assets/alienfind") != null
+        zf.close()
+        if (!ok) throw new GradleException("APK te native bin nei — assets merge fail")
+        println "APK OK: ${apk.length() / 1024} KB"
+    }
+}
+
+tasks.named("assembleDebug").configure { finalizedBy("checkBins") }
