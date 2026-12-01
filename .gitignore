@@ -6,3 +6,6 @@ build/
 captures/
 .externalNativeBuild/
 .cxx/
+app/src/main/assets/aliend
+app/src/main/assets/alienfind
+app/src/main/jniLibs/
