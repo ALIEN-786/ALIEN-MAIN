@@ -1,3 +1,37 @@
-plugins {
-    id 'com.android.application' version '8.5.2' apply false
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'com.alien.mods'
+    compileSdk 34
+    ndkVersion '26.1.10909125'
+
+    defaultConfig {
+        applicationId "com.alien.mods"
+        minSdk 26
+        targetSdk 34
+        versionCode 213310
+        versionName "2.133.1-root"
+        ndk { abiFilters 'arm64-v8a' }
+        externalNativeBuild {
+            cmake { cppFlags "-std=c++17 -O2 -fPIE" }
+        }
+    }
+
+    externalNativeBuild { cmake { path "src/main/cpp/CMakeLists.txt" } }
+
+    packaging {
+        jniLibs { useLegacyPackaging = true }
+        resources { excludes += ["**/libalienfind.so", "**/libaliend.so"] }
+    }
+    buildTypes { release { minifyEnabled false } }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+afterEvaluate {
+    tasks.matching { it.name.startsWith("merge") && it.name.contains("Assets") }.configureEach {
+        dependsOn tasks.matching { it.name.startsWith("externalNativeBuild") }
+    }
 }
