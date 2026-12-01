@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">ALIEN MODS</string>
+    <string name="pkg">com.dts.freefiremax</string>
+    <string name="target_version">2.133.1</string>
+</resources>
