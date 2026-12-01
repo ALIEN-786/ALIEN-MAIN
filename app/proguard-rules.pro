@@ -1,0 +1,1 @@
+-keepclassmembers class com.alien.mods.Bridge { *; }
