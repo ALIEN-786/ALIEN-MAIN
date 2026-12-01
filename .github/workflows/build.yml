@@ -19,12 +19,13 @@ jobs:
           gradle-version: '8.7'
       - name: Build
         run: gradle assembleDebug --no-daemon --stacktrace
-      - name: Verify native bins packed
+      - name: Verify
         run: |
           APK=$(ls app/build/outputs/apk/debug/*.apk)
           unzip -l "$APK" | grep -q "assets/aliend"
           unzip -l "$APK" | grep -q "assets/alienfind"
-          echo "OK $(du -h $APK)"
+          test $(stat -c%s "$APK") -gt 800000
+          echo "size ok $(stat -c%s $APK)"
       - uses: actions/upload-artifact@v4
         with:
           name: ALIEN-MODS
