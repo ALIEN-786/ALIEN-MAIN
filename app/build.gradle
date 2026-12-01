@@ -9,7 +9,7 @@ android {
         applicationId "com.alien.mods"
         minSdk 26
         targetSdk 34
-        versionCode 213311
+        versionCode 213312
         versionName "2.133.1-root"
         ndk { abiFilters 'arm64-v8a' }
         externalNativeBuild {
@@ -27,19 +27,9 @@ android {
     }
 }
 
-afterEvaluate {
-    def ext = tasks.findByName("externalNativeBuildDebug")
-    if (ext != null) {
-        ["mergeDebugAssets", "mergeDebugJniLibFolders", "packageDebug"].each { n ->
-            def t = tasks.findByName(n)
-            if (t != null) t.dependsOn(ext)
-        }
-    }
-}
-
 tasks.register("checkBins") {
     doLast {
-        def dir = file("$buildDir/outputs/apk/debug")
+        def dir = file("${buildDir}/outputs/apk/debug")
         def apk = dir.listFiles()?.find { it.name.endsWith(".apk") }
         if (apk == null) throw new GradleException("no apk built")
         def zf = new java.util.zip.ZipFile(apk)
@@ -50,4 +40,15 @@ tasks.register("checkBins") {
     }
 }
 
-tasks.named("assembleDebug").configure { finalizedBy("checkBins") }
+afterEvaluate {
+    def ext = tasks.findByName("externalNativeBuildDebug")
+    if (ext != null) {
+        ["mergeDebugAssets", "mergeDebugJniLibFolders", "packageDebug"].each { n ->
+            def t = tasks.findByName(n)
+            if (t != null) t.dependsOn(ext)
+        }
+    }
+    def asm = tasks.findByName("assembleDebug")
+    def chk = tasks.findByName("checkBins")
+    if (asm != null && chk != null) asm.finalizedBy(chk)
+}
