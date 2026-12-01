@@ -21,16 +21,17 @@ jobs:
         run: gradle assembleDebug --no-daemon --stacktrace
       - name: Verify
         run: |
-          set -x
-          find app/build -maxdepth 5 -type d -name "apk" -print
-          find app/build -type f -name "*.apk" -print -exec ls -lh {} \;
           APK=$(find app/build -type f -name "*.apk" | head -1)
-          if [ -z "$APK" ]; then echo "NO_APK_FOUND"; exit 1; fi
-          unzip -l "$APK" | grep -q "assets/aliend" || { echo "MISSING_ALIEND"; exit 1; }
-          unzip -l "$APK" | grep -q "assets/alienfind" || { echo "MISSING_FINDER"; exit 1; }
-          SZ=$(stat -c%s "$APK")
-          echo "SIZE=$SZ"
-          test "$SZ" -gt 800000 || { echo "TOO_SMALL"; exit 1; }
+          [ -n "$APK" ] || { echo NO_APK; exit 1; }
+          unzip -o -q "$APK" "assets/*" -d /tmp/a
+          for f in aliend alienfind; do
+            S=$(stat -c%s /tmp/a/assets/$f 2>/dev/null || echo 0)
+            echo "$f = $S bytes"
+            [ "$S" -gt 20000 ] || { echo "BIN_TOO_SMALL:$f"; exit 1; }
+          done
+          [ -f /tmp/a/assets/libc++_shared.so ] || { echo NO_LIBCXX; exit 1; }
+          unzip -l "$APK" | grep -q "assets/panel.html" || { echo NO_PANEL; exit 1; }
+          echo "ALL_OK size=$(stat -c%s $APK)"
       - uses: actions/upload-artifact@v4
         with:
           name: ALIEN-MODS
