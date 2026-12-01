@@ -1,0 +1,31 @@
+name: Build APK
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: nttld/setup-ndk@v1
+        with:
+          ndk-version: r26b
+      - uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: '8.7'
+      - name: Build
+        run: gradle assembleDebug --no-daemon --stacktrace
+      - name: Verify native bins packed
+        run: |
+          APK=$(ls app/build/outputs/apk/debug/*.apk)
+          unzip -l "$APK" | grep -q "assets/aliend"
+          unzip -l "$APK" | grep -q "assets/alienfind"
+          echo "OK $(du -h $APK)"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ALIEN-MODS
+          path: app/build/outputs/apk/debug/*.apk
