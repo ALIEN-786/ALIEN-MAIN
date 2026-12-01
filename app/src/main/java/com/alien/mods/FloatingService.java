@@ -15,6 +15,7 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.WindowManager;
 import android.webkit.WebView;
+import android.widget.Toast;
 
 import java.io.BufferedReader;
 import java.io.File;
@@ -90,24 +91,24 @@ public class FloatingService extends Service {
     }
 
     private void install(String dir){
-        copyLib("libaliend.so", bin);
-        copyLib("libalienfind.so", finder);
+        copyAsset("aliend", bin);
+        copyAsset("alienfind", finder);
         try {
             new File(shm).delete();
             new File(fifo).delete();
         } catch(Exception ignored){}
     }
 
-    private void copyLib(String name, String dst){
-        File src = new File(getApplicationInfo().nativeLibraryDir, name);
-        if(!src.exists()) return;
-        try (InputStream in = new java.io.FileInputStream(src);
+    private void copyAsset(String name, String dst){
+        try (InputStream in = getAssets().open(name);
              OutputStream out = new FileOutputStream(dst)){
             byte[] b = new byte[8192];
             int n;
             while((n = in.read(b)) > 0) out.write(b, 0, n);
             Runtime.getRuntime().exec(new String[]{"su", "-c", "chmod 755 " + dst}).waitFor();
-        } catch(Exception ignored){}
+        } catch(Exception e){
+            Toast.makeText(this, "bin missing: " + name, Toast.LENGTH_LONG).show();
+        }
     }
 
     private boolean rootOk(){
