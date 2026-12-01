@@ -35,7 +35,7 @@ public class FloatingService extends Service {
     private WebView panel;
     private EspView esp;
 
-    private String bin, finder, shm, fifo;
+    private String bin, finder, shm, fifo, dir;
     private int sw = 1080, sh = 2400;
     private boolean started = false;
 
@@ -62,7 +62,7 @@ public class FloatingService extends Service {
         sw = p.x;
         sh = p.y;
 
-        String dir = getFilesDir().getAbsolutePath();
+        dir    = getFilesDir().getAbsolutePath();
         bin    = dir + "/aliend";
         finder = dir + "/alienfind";
         shm    = dir + "/alien.shm";
@@ -90,9 +90,10 @@ public class FloatingService extends Service {
         }, 900);
     }
 
-    private void install(String dir){
+    private void install(String d){
         copyAsset("aliend", bin);
         copyAsset("alienfind", finder);
+        copyAsset("libc++_shared.so", d + "/libc++_shared.so");
         try {
             new File(shm).delete();
             new File(fifo).delete();
@@ -123,7 +124,8 @@ public class FloatingService extends Service {
     private void launchDaemon(){
         try {
             Runtime.getRuntime().exec(new String[]{"su", "-c",
-                    bin + " --shm " + shm + " --fifo " + fifo + " > /dev/null 2>&1 &"});
+                    "LD_LIBRARY_PATH=" + dir + " " + bin
+                    + " --shm " + shm + " --fifo " + fifo + " > /dev/null 2>&1 &"});
         } catch(Exception ignored){}
     }
 
@@ -138,7 +140,8 @@ public class FloatingService extends Service {
         try {
             File out = new File(getFilesDir(), "found.h");
             Runtime.getRuntime().exec(new String[]{"su", "-c",
-                    finder + " --pid 0 > " + out.getAbsolutePath() + " 2>&1"});
+                    "LD_LIBRARY_PATH=" + dir + " " + finder
+                    + " --pid 0 > " + out.getAbsolutePath() + " 2>&1"});
         } catch(Exception ignored){}
     }
 
