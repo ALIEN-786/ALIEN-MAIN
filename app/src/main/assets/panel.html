@@ -1,0 +1,120 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+* { box-sizing: border-box; font-family: 'Courier New', monospace; }
+html, body { width: 100%; height: 100%; margin: 0; }
+body {
+    background: #0b0b0b; color: #ddd;
+    border: 2px solid #39FF14; border-radius: 14px;
+    overflow-y: auto; font-size: 14px;
+}
+header {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px 16px; border-bottom: 1px solid #1e1e1e;
+    position: sticky; top: 0; background: #0b0b0b; z-index: 9;
+}
+h1 { font-size: 19px; color: #39FF14; margin: 0; letter-spacing: 2px; }
+.sub { font-size: 10px; color: #666; letter-spacing: 1px; }
+.row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 10px 16px; border-bottom: 1px solid #161616;
+}
+.sw { width: 50px; height: 25px; background: #222; border-radius: 13px; position: relative; transition: .2s; }
+.sw::after {
+    content: ''; position: absolute; top: 3px; left: 3px;
+    width: 19px; height: 19px; background: #666; border-radius: 50%; transition: .2s;
+}
+.sw.on { background: #133a13; }
+.sw.on::after { left: 28px; background: #39FF14; }
+.sl { padding: 6px 16px 12px; }
+.sl b { font-size: 11px; color: #888; }
+input[type=range] { width: 100%; accent-color: #39FF14; }
+#log { font-size: 11px; color: #39FF14; padding: 8px 16px; min-height: 18px; border-top: 1px solid #1e1e1e; }
+button {
+    margin: 10px 16px; width: calc(100% - 32px); padding: 10px;
+    background: #111; color: #39FF14; border: 1px solid #39FF14;
+    border-radius: 9px; font-size: 12px;
+}
+#rs { border-color: #ff4444; color: #ff6666; }
+#close { border-color: #444; color: #888; margin-bottom: 16px; }
+</style>
+</head>
+<body>
+
+<header>
+    <svg width="52" height="52" viewBox="0 0 108 108">
+        <path fill="#39FF14" d="M54 8C33 8 17 25 17 47c0 14 6 24 14 32 6 6 15 10 23 10s17-4 23-10c8-8 14-18 14-32C91 25 75 8 54 8z"/>
+        <path fill="#0b0b0b" d="M27 44c0-9 7-16 15-16s15 7 15 16-7 18-15 18-15-9-15-18z"/>
+        <path fill="#0b0b0b" d="M51 44c0-9 7-16 15-16s15 7 15 16-7 18-15 18-15-9-15-18z"/>
+        <path fill="#39FF14" d="M33 43c0-4 3-8 7-8s7 4 7 8-3 8-7 8-7-4-7-8z"/>
+        <path fill="#39FF14" d="M57 43c0-4 3-8 7-8s7 4 7 8-3 8-7 8-7-4-7-8z"/>
+        <path fill="#0b0b0b" d="M43 73h22v5H43z"/>
+    </svg>
+    <div>
+        <h1>ALIEN MODS</h1>
+        <div class="sub">FF MAX 2.133.1 • ROOT • ANTIBAN</div>
+    </div>
+</header>
+
+<div class="row"><span>HOLOGRAM BODY</span><div class="sw" id="holo"></div></div>
+<div class="sl"><b>Holo % <i id="v1">70</i></b><input type="range" id="s1" min="10" max="100" value="70"></div>
+
+<div class="row"><span>HEADSHOT %</span><div class="sw" id="headshot"></div></div>
+<div class="sl"><b>Head % <i id="v2">70</i></b><input type="range" id="s2" min="10" max="100" value="70"></div>
+
+<div class="row"><span>GHOST</span><div class="sw" id="ghost"></div></div>
+<div class="sl"><b>Ghost % <i id="v3">80</i></b><input type="range" id="s3" min="10" max="100" value="80"></div>
+
+<div class="row"><span>ANTI BAN</span><div class="sw" id="antiban"></div></div>
+<div class="row"><span>ANTI BLACKLIST</span><div class="sw" id="blacklist"></div></div>
+
+<div id="log">● ready</div>
+
+<button id="fd">AUTO-FIND OFFSETS</button>
+<button id="rs">RESTORE ALL</button>
+<button id="close">CLOSE PANEL</button>
+
+<script>
+var L = document.getElementById('log');
+function log(t){ L.textContent = '● ' + t; }
+
+function toggle(id, key, sl, out){
+    var e = document.getElementById(id);
+    e.onclick = function(){
+        e.classList.toggle('on');
+        var on = e.classList.contains('on') ? 1 : 0;
+        Alien.set(key, on);
+        log(key.toUpperCase() + ' ' + (on ? 'ON' : 'OFF'));
+    };
+    if(sl){
+        var s = document.getElementById(sl);
+        var o = document.getElementById(out);
+        s.oninput = function(){
+            o.textContent = s.value;
+            Alien.set(key + 'pct', parseInt(s.value, 10));
+        };
+    }
+}
+
+toggle('holo', 'holo', 's1', 'v1');
+toggle('headshot', 'headshot', 's2', 'v2');
+toggle('ghost', 'ghost', 's3', 'v3');
+toggle('antiban', 'antiban');
+toggle('blacklist', 'blacklist');
+
+document.getElementById('fd').onclick = function(){
+    Alien.find();
+    log('scanning... lobby te thako');
+};
+document.getElementById('rs').onclick = function(){
+    var a = document.querySelectorAll('.sw');
+    for(var i = 0; i < a.length; i++) a[i].classList.remove('on');
+    Alien.restore();
+    log('restored');
+};
+document.getElementById('close').onclick = function(){ Alien.close(); };
+</script>
+</body>
+</html>
