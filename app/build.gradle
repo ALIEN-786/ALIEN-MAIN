@@ -19,10 +19,19 @@ android {
 
     externalNativeBuild { cmake { path "src/main/cpp/CMakeLists.txt" } }
 
-    packaging { jniLibs { useLegacyPackaging = true } }
+    packaging {
+        jniLibs { useLegacyPackaging = true }
+        resources { excludes += ["**/libalienfind.so", "**/libaliend.so"] }
+    }
     buildTypes { release { minifyEnabled false } }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+afterEvaluate {
+    tasks.matching { it.name.startsWith("merge") && it.name.contains("Assets") }.configureEach {
+        dependsOn tasks.matching { it.name.startsWith("externalNativeBuild") }
     }
 }
