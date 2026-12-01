@@ -21,12 +21,18 @@ jobs:
         run: gradle assembleDebug --no-daemon --stacktrace
       - name: Verify
         run: |
-          APK=$(ls app/build/outputs/apk/debug/*.apk)
-          unzip -l "$APK" | grep -q "assets/aliend"
-          unzip -l "$APK" | grep -q "assets/alienfind"
-          test $(stat -c%s "$APK") -gt 800000
-          echo "size ok $(stat -c%s $APK)"
+          set -x
+          find app/build -maxdepth 5 -type d -name "apk" -print
+          find app/build -type f -name "*.apk" -print -exec ls -lh {} \;
+          APK=$(find app/build -type f -name "*.apk" | head -1)
+          if [ -z "$APK" ]; then echo "NO_APK_FOUND"; exit 1; fi
+          unzip -l "$APK" | grep -q "assets/aliend" || { echo "MISSING_ALIEND"; exit 1; }
+          unzip -l "$APK" | grep -q "assets/alienfind" || { echo "MISSING_FINDER"; exit 1; }
+          SZ=$(stat -c%s "$APK")
+          echo "SIZE=$SZ"
+          test "$SZ" -gt 800000 || { echo "TOO_SMALL"; exit 1; }
       - uses: actions/upload-artifact@v4
         with:
           name: ALIEN-MODS
-          path: app/build/outputs/apk/debug/*.apk
+          path: app/build/outputs/apk/**/*.apk
+          if-no-files-found: error
